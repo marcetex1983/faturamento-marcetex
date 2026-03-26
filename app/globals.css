@@ -1,0 +1,76 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 60 9% 94%;
+    --foreground: 242 77% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 242 77% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 242 77% 10%;
+    --primary: 197 78% 64%; /* #5ac0ea */
+    --primary-foreground: 226 100% 15%; /* #00114b */
+    --secondary: 242 77% 34%; /* #181499 */
+    --secondary-foreground: 0 0% 98%;
+    --muted: 240 4.8% 95.9%;
+    --muted-foreground: 240 3.8% 46.1%;
+    --accent: 197 78% 96%;
+    --accent-foreground: 197 78% 41%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 5.9% 90%;
+    --input: 240 5.9% 90%;
+    --ring: 197 78% 64%;
+    --chart-1: 197 78% 64%;
+    --chart-2: 242 77% 34%;
+    --chart-3: 197 37% 24%;
+    --chart-4: 43 74% 66%;
+    --chart-5: 27 87% 67%;
+    --radius: 0.75rem;
+
+    /* Sidebar Variables */
+    --sidebar-background: 242 77% 34%; /* #181499 */
+    --sidebar-foreground: 0 0% 100%;
+    --sidebar-primary: 197 78% 64%; /* #5ac0ea */
+    --sidebar-primary-foreground: 226 100% 15%; /* #00114b */
+    --sidebar-accent: 197 78% 64%; /* #5ac0ea - active item */
+    --sidebar-accent-foreground: 226 100% 15%; /* #00114b */
+    --sidebar-border: 242 77% 40%;
+    --sidebar-ring: 197 78% 64%;
+  }
+  .dark {
+    --background: 240 10% 3.9%;
+    --foreground: 0 0% 98%;
+    --card: 240 10% 3.9%;
+    --card-foreground: 0 0% 98%;
+    --popover: 240 10% 3.9%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 0 0% 98%;
+    --primary-foreground: 240 5.9% 10%;
+    --secondary: 240 3.7% 15.9%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 240 3.7% 15.9%;
+    --muted-foreground: 240 5% 64.9%;
+    --accent: 240 3.7% 15.9%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 3.7% 15.9%;
+    --input: 240 3.7% 15.9%;
+    --ring: 240 4.9% 83.9%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-body;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-headline;
+  }
+}

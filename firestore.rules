@@ -1,0 +1,101 @@
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * MARCETEX FINANCIAL CONTROL - SECURITY RULES
+     * 
+     * CORE PHILOSOPHY:
+     * This ruleset implements a centralized Authorization model. Access to sensitive business 
+     * data (clients, products, orders) is strictly restricted to authorized employees.
+     * 
+     * DATA STRUCTURE:
+     * - /marcetex_users/{userId}: A registry of authorized employees. The Document ID is the Firebase UID.
+     * - /clientes, /produtos, /pedidos: Top-level collections for primary business entities.
+     * - /pedidos/{id}/...: Subcollections for order-specific details (items, installments, occurrences).
+     * 
+     * REFRESH 2024-05-20: Triggering redeploy to ensure 'isEmployee' check is correctly applied.
+     */
+
+    // --- HELPER FUNCTIONS ---
+
+    /** @description Checks if the user is authenticated with Firebase Auth. */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /** @description Checks if the authenticated user's UID matches the provided userId. */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /** @description Verifies the user exists in the authorized employees collection. */
+    function isEmployee() {
+      return isSignedIn() && exists(/databases/$(database)/documents/marcetex_users/$(request.auth.uid));
+    }
+
+    /** @description Combines employee check with existence check for updates/deletes. */
+    function isExistingEmployee() {
+      return isEmployee() && resource != null;
+    }
+
+    // --- MATCH RULES ---
+
+    /**
+     * @description Rules for the Marcetex User registry. Controls who is considered an employee.
+     */
+    match /marcetex_users/{userId} {
+      allow get: if isSignedIn();
+      allow list: if isEmployee();
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if false; 
+    }
+
+    /**
+     * @description Rules for Client data. Accessible only to authorized employees.
+     */
+    match /clientes/{clienteId} {
+      allow get, list: if isEmployee();
+      allow create: if isEmployee();
+      allow update, delete: if isExistingEmployee();
+    }
+
+    /**
+     * @description Rules for Product and Service data. Accessible only to authorized employees.
+     */
+    match /produtos/{produtoId} {
+      allow get, list: if isEmployee();
+      allow create: if isEmployee();
+      allow update, delete: if isExistingEmployee();
+    }
+
+    /**
+     * @description Rules for Sales Orders. Central entity for business operations.
+     */
+    match /pedidos/{pedidoId} {
+      allow get, list: if isEmployee();
+      allow create: if isEmployee();
+      allow update, delete: if isExistingEmployee();
+
+      match /itens/{itemId} {
+        allow get, list: if isEmployee();
+        allow create: if isEmployee();
+        allow update, delete: if isExistingEmployee();
+      }
+
+      match /parcelas/{parcelaId} {
+        allow get, list: if isEmployee();
+        allow create: if isEmployee();
+        allow update, delete: if isExistingEmployee();
+      }
+
+      match /ocorrencias/{ocorrenciaId} {
+        allow get, list: if isEmployee();
+        allow create: if isEmployee();
+        allow update, delete: if isExistingEmployee();
+      }
+    }
+  }
+}

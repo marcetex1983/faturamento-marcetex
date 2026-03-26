@@ -1,0 +1,65 @@
+
+{
+  "entities": {
+    "MarcetexUser": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "MarcetexUser",
+      "type": "object",
+      "description": "Represents an authorized employee within the system.",
+      "properties": {
+        "id": { "type": "string" },
+        "nome": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "nome", "email"]
+    },
+    "Cliente": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Cliente",
+      "type": "object",
+      "description": "Represents a client in the financial control system.",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "document": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "phone": { "type": "string" },
+        "address": { "type": "string" }
+      },
+      "required": ["id", "name"]
+    },
+    "Pedido": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Pedido",
+      "type": "object",
+      "description": "Represents a sales order.",
+      "properties": {
+        "id": { "type": "string" },
+        "orderNumber": { "type": "string" },
+        "vendedor": { "type": "string" },
+        "clientId": { "type": "string" },
+        "finalTotal": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "paid", "late", "partial"] }
+      },
+      "required": ["id", "orderNumber", "clientId", "finalTotal", "status"]
+    }
+  },
+  "auth": {
+    "providers": ["password"]
+  },
+  "firestore": {
+    "/marcetex_users/{userId}": {
+      "schema": "MarcetexUser",
+      "description": "Registry of authorized employees."
+    },
+    "/clientes/{clienteId}": {
+      "schema": "Cliente",
+      "description": "Client management."
+    },
+    "/pedidos/{pedidoId}": {
+      "schema": "Pedido",
+      "description": "Sales orders."
+    }
+  }
+}
