@@ -12,7 +12,8 @@ import { OrderList } from "@/components/marcetex/OrderList";
 import { OrderForm } from "@/components/marcetex/OrderForm";
 import { ClientForm } from "@/components/marcetex/ClientForm";
 import { ClientList } from "@/components/marcetex/ClientList";
-import { getOrders, getClients, MarcetexOrder, MarcetexClient } from "@/lib/marcetex-store";
+import { TarefasList, TarefaForm } from "@/components/marcetex/TarefasList";
+import { getOrders, getClients, getTarefas, MarcetexOrder, MarcetexClient, MarcetexTarefa } from "@/lib/marcetex-store";
 import { 
   Card, 
   CardContent,
@@ -28,7 +29,8 @@ import {
   AlertTriangle,
   UserCheck,
   Calendar as CalendarIcon,
-  Clock
+  Clock,
+  CheckSquare
 } from "lucide-react";
 import { Toaster } from "@/components/ui/toaster";
 import { useToast } from "@/hooks/use-toast";
@@ -43,6 +45,7 @@ export default function MarcetexDashboard() {
   
   const [orders, setOrders] = useState<MarcetexOrder[]>([]);
   const [clients, setClients] = useState<MarcetexClient[]>([]);
+  const [tarefas, setTarefas] = useState<MarcetexTarefa[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isProvisioning, setIsProvisioning] = useState(true);
   const [activeTab, setActiveTab] = useState("dashboard");
@@ -66,12 +69,14 @@ export default function MarcetexDashboard() {
     setIsLoading(true);
     setPermissionError(false);
     try {
-      const [ordersData, clientsData] = await Promise.all([
+      const [ordersData, clientsData, tarefasData] = await Promise.all([
         getOrders(),
-        getClients()
+        getClients(),
+        getTarefas()
       ]);
       setOrders(ordersData);
       setClients(clientsData);
+      setTarefas(tarefasData);
     } catch (error: any) {
       console.error("Error fetching data:", error);
       if (error.code === 'permission-denied' || error.message?.includes('permissions')) {
@@ -279,6 +284,44 @@ export default function MarcetexDashboard() {
                 </Button>
               </div>
               <OrderList orders={orders} onRefresh={fetchData} />
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    if (activeTab === "tarefas") {
+      return (
+        <div className="space-y-6 animate-in fade-in duration-300">
+          {isAddingData ? (
+            <div className="space-y-6">
+              <div className="flex items-center gap-4">
+                <Button variant="ghost" size="icon" onClick={() => setIsAddingData(false)}>
+                  <ArrowLeft className="h-5 w-5" />
+                </Button>
+                <div>
+                  <h2 className="text-3xl font-bold tracking-tight text-secondary">Nova Tarefa</h2>
+                  <p className="text-muted-foreground">Crie uma nova tarefa para sua equipe.</p>
+                </div>
+              </div>
+              <Card className="max-w-2xl mx-auto shadow-md">
+                <CardContent className="pt-6">
+                  <TarefaForm onComplete={() => { fetchData(); setIsAddingData(false); }} />
+                </CardContent>
+              </Card>
+            </div>
+          ) : (
+            <div className="space-y-6">
+              <div className="flex items-center justify-between">
+                <div className="space-y-1">
+                  <h2 className="text-3xl font-bold tracking-tight text-secondary">Tarefas</h2>
+                  <p className="text-muted-foreground">Gerencie as tarefas da equipe.</p>
+                </div>
+                <Button onClick={() => setIsAddingData(true)} className="bg-primary hover:bg-primary/90 text-[#00114b] font-bold">
+                  <PlusCircle className="mr-2 h-4 w-4" /> Nova Tarefa
+                </Button>
+              </div>
+              <TarefasList tarefas={tarefas} onRefresh={fetchData} />
             </div>
           )}
         </div>

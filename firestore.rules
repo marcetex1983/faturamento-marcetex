@@ -97,5 +97,14 @@ service cloud.firestore {
         allow update, delete: if isExistingEmployee();
       }
     }
+
+    /**
+     * @description Rules for Tasks (Tarefas). Accessible only to authorized employees.
+     */
+    match /tarefas/{tarefaId} {
+      allow get, list: if isEmployee();
+      allow create: if isEmployee();
+      allow update, delete: if isExistingEmployee();
+    }
   }
 }

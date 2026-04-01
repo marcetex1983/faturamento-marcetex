@@ -73,37 +73,65 @@ export default function LoginPage() {
     );
   }
 
-  return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center p-4 sm:p-8 overflow-hidden">
-      {/* Imagem de Fundo sem Overlay */}
-      <div 
-        className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: "url('/marcetex_wpp.jpg')" }}
-      />
 
-      <div className="relative z-10 w-full max-w-md flex flex-col items-center gap-8">
-        <div className="flex flex-col items-center gap-4 bg-white/20 p-6 rounded-2xl backdrop-blur-md border border-white/30 shadow-2xl">
+  return (
+    <div className="relative flex h-[100dvh] flex-col items-center justify-center p-4 overflow-hidden bg-gradient-to-br from-[#0a1628] via-[#0f2847] to-[#0a1628]">
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute inset-0 opacity-[0.04]" style={{ backgroundImage: 'linear-gradient(#4ade80 1px, transparent 1px), linear-gradient(90deg, #4ade80 1px, transparent 1px)', backgroundSize: '30px 30px' }} />
+        
+        <div className="absolute left-0 bottom-0 w-48 h-32 flex items-end gap-1 ml-4 opacity-20">
+          <div className="w-3 bg-green-400 animate-chart-bar" style={{ height: '30%', animationDelay: '0s' }} />
+          <div className="w-3 bg-green-400 animate-chart-bar" style={{ height: '50%', animationDelay: '0.2s' }} />
+          <div className="w-3 bg-green-400 animate-chart-bar" style={{ height: '40%', animationDelay: '0.4s' }} />
+          <div className="w-3 bg-green-400 animate-chart-bar" style={{ height: '70%', animationDelay: '0.6s' }} />
+          <div className="w-3 bg-green-400 animate-chart-bar" style={{ height: '60%', animationDelay: '0.8s' }} />
+          <div className="w-3 bg-green-400 animate-chart-bar" style={{ height: '80%', animationDelay: '1s' }} />
+          <div className="w-3 bg-green-400 animate-chart-bar" style={{ height: '90%', animationDelay: '1.2s' }} />
+        </div>
+        
+        <div className="absolute right-0 bottom-0 w-48 h-32 flex items-end gap-1 mr-4 opacity-20">
+          <div className="w-3 bg-blue-400 animate-chart-bar" style={{ height: '60%', animationDelay: '0.3s' }} />
+          <div className="w-3 bg-blue-400 animate-chart-bar" style={{ height: '40%', animationDelay: '0.5s' }} />
+          <div className="w-3 bg-blue-400 animate-chart-bar" style={{ height: '70%', animationDelay: '0.7s' }} />
+          <div className="w-3 bg-blue-400 animate-chart-bar" style={{ height: '50%', animationDelay: '0.9s' }} />
+          <div className="w-3 bg-blue-400 animate-chart-bar" style={{ height: '85%', animationDelay: '1.1s' }} />
+          <div className="w-3 bg-blue-400 animate-chart-bar" style={{ height: '65%', animationDelay: '1.3s' }} />
+          <div className="w-3 bg-blue-400 animate-chart-bar" style={{ height: '95%', animationDelay: '1.5s' }} />
+        </div>
+        
+        <div className="absolute top-16 left-16 w-24 h-24 bg-green-500/10 rounded-full blur-2xl animate-float" />
+        <div className="absolute bottom-24 right-24 w-32 h-32 bg-blue-500/10 rounded-full blur-2xl animate-float" style={{ animationDelay: '2s' }} />
+        
+        <div className="absolute inset-0 flex flex-col justify-between py-4 opacity-10">
+          {[...Array(5)].map((_, i) => (
+            <div key={i} className="w-full h-px bg-gradient-to-r from-transparent via-green-400 to-transparent" />
+          ))}
+        </div>
+      </div>
+
+      <div className="relative z-10 w-full max-w-md flex flex-col items-center gap-4">
+        <div className="flex flex-col items-center gap-2 bg-white/20 p-4 rounded-xl backdrop-blur-md border border-white/30 shadow-xl animate-fade-in">
           <Image 
             src="/faturamento_marcetex.png" 
             alt="Marcetex" 
-            width={118} 
-            height={39} 
+            width={100} 
+            height={33} 
             priority
             className="object-contain"
           />
         </div>
 
-        <Card className="w-full shadow-2xl border-none bg-white/95 backdrop-blur-sm">
-          <CardHeader className="space-y-1 text-center">
-            <CardTitle className="text-2xl font-bold text-secondary">Acesso ao Sistema</CardTitle>
-            <CardDescription className="text-secondary/70">
-              Entre com suas credenciais Marcetex
+        <Card className="w-full shadow-xl border-none bg-white/95 backdrop-blur-sm animate-slide-up">
+          <CardHeader className="space-y-1 text-center py-4">
+            <CardTitle className="text-xl font-bold text-secondary">Acesso ao Sistema</CardTitle>
+            <CardDescription className="text-secondary/70 text-xs">
+              Credenciais Marcetex
             </CardDescription>
           </CardHeader>
           <form onSubmit={handleLogin}>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="username" className="text-secondary font-semibold">Usuário</Label>
+            <CardContent className="space-y-3 pt-0">
+              <div className="space-y-1">
+                <Label htmlFor="username" className="text-secondary text-sm font-semibold">Usuário</Label>
                 <div className="flex items-center gap-2">
                   <Input
                     id="username"
@@ -114,13 +142,13 @@ export default function LoginPage() {
                       setUsername(e.target.value.toLowerCase());
                       if (loginStatus) setLoginStatus(null);
                     }}
-                    className="flex-1 bg-white/50 border-secondary/20 focus:border-primary"
+                    className="flex-1 bg-white/50 border-secondary/20 focus:border-primary h-9"
                   />
-                  <span className="text-sm font-bold text-secondary">@marcetex.com.br</span>
+                  <span className="text-xs font-bold text-secondary">@marcetex.com.br</span>
                 </div>
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="password" title="Sua senha" className="text-secondary font-semibold">Senha</Label>
+              <div className="space-y-1">
+                <Label htmlFor="password" className="text-secondary text-sm font-semibold">Senha</Label>
                 <Input
                   id="password"
                   type="password"
@@ -130,14 +158,14 @@ export default function LoginPage() {
                     setPassword(e.target.value);
                     if (loginStatus) setLoginStatus(null);
                   }}
-                  className="bg-white/50 border-secondary/20 focus:border-primary"
+                  className="bg-white/50 border-secondary/20 focus:border-primary h-9"
                 />
               </div>
             </CardContent>
-            <CardFooter className="flex flex-col gap-4">
+            <CardFooter className="flex flex-col gap-2 py-4">
               <Button 
                 type="submit" 
-                className="w-full bg-primary hover:bg-primary/90 text-[#00114b] font-bold py-6 shadow-lg transition-all active:scale-95" 
+                className="w-full bg-primary hover:bg-primary/90 text-[#00114b] font-bold py-3 shadow-lg transition-all active:scale-95" 
                 disabled={isLoading}
               >
                 {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <LogIn className="mr-2 h-4 w-4" />}
@@ -146,14 +174,14 @@ export default function LoginPage() {
               
               {loginStatus && (
                 <div 
-                  className={`flex items-center gap-2 text-sm font-bold p-3 rounded-md animate-in fade-in slide-in-from-top-2 ${
+                  className={`flex items-center gap-2 text-xs font-bold p-2 rounded-md animate-in fade-in slide-in-from-top-2 ${
                     loginStatus.type === "success" ? "bg-green-100 text-green-700" : "bg-red-100 text-destructive"
                   }`}
                 >
                   {loginStatus.type === "success" ? (
-                    <CheckCircle2 className="h-4 w-4 flex-shrink-0" />
+                    <CheckCircle2 className="h-3 w-3 flex-shrink-0" />
                   ) : (
-                    <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                    <AlertCircle className="h-3 w-3 flex-shrink-0" />
                   )}
                   <span className="leading-tight">{loginStatus.message}</span>
                 </div>
@@ -162,16 +190,16 @@ export default function LoginPage() {
           </form>
         </Card>
         
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 animate-fade-in">
           <Image 
-            src="/logobiluai.png" 
+            src="/bilugates_ai_white.png" 
             alt="Bilugates" 
-            width={96} 
-            height={96} 
+            width={48} 
+            height={48} 
             className="object-contain drop-shadow-lg"
           />
-          <p className="text-sm font-bold drop-shadow-lg" style={{ color: '#000a3f' }}>
-            Desenvolvido por Bilugates
+          <p className="text-xs font-bold drop-shadow-lg" style={{ color: '#ffffff' }}>
+            Bilugates
           </p>
         </div>
       </div>

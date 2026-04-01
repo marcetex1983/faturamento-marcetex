@@ -79,6 +79,21 @@ export interface MarcetexClient {
   createdAt?: Timestamp | Date;
 }
 
+export interface MarcetexTarefa {
+  id?: string;
+  titulo: string;
+  descricao?: string;
+  createdBy: string; // user UID
+  createdByName: string; // user display name/email
+  createdAt: Timestamp | Date;
+  completedAt?: Timestamp | Date;
+  completedBy?: string; // user UID
+  completedByName?: string; // user display name/email
+  status: 'pendente' | 'concluida';
+}
+
+const TAREFAS_COLLECTION = "tarefas";
+
 // Nomes de coleções sincronizados com firestore.rules e backend.json
 const ORDERS_COLLECTION = "pedidos";
 const CLIENTS_COLLECTION = "clientes";
@@ -134,4 +149,53 @@ export async function getClients(): Promise<MarcetexClient[]> {
 
 export async function deleteClient(clientId: string) {
   await deleteDoc(doc(db, CLIENTS_COLLECTION, clientId));
+}
+
+// Tarefa Functions
+export async function saveTarefa(tarefaData: Omit<MarcetexTarefa, 'id' | 'createdAt' | 'status'>) {
+  const newTarefa: Omit<MarcetexTarefa, 'id'> = {
+    ...tarefaData,
+    createdAt: Timestamp.now(),
+    status: 'pendente',
+  };
+  const docRef = await addDoc(collection(db, TAREFAS_COLLECTION), newTarefa);
+  return docRef.id;
+}
+
+export async function getTarefas(): Promise<MarcetexTarefa[]> {
+  const q = query(collection(db, TAREFAS_COLLECTION), orderBy("createdAt", "desc"));
+  const querySnapshot = await getDocs(q);
+  return querySnapshot.docs.map(doc => ({
+    id: doc.id,
+    ...doc.data()
+  })) as MarcetexTarefa[];
+}
+
+export async function updateTarefa(tarefaId: string, updates: Partial<MarcetexTarefa>) {
+  const tarefaRef = doc(db, TAREFAS_COLLECTION, tarefaId);
+  await updateDoc(tarefaRef, updates);
+}
+
+export async function completeTarefa(tarefaId: string, userId: string, userName: string) {
+  const tarefaRef = doc(db, TAREFAS_COLLECTION, tarefaId);
+  await updateDoc(tarefaRef, {
+    status: 'concluida',
+    completedAt: Timestamp.now(),
+    completedBy: userId,
+    completedByName: userName
+  });
+}
+
+export async function uncompleteTarefa(tarefaId: string) {
+  const tarefaRef = doc(db, TAREFAS_COLLECTION, tarefaId);
+  await updateDoc(tarefaRef, {
+    status: 'pendente',
+    completedAt: null,
+    completedBy: null,
+    completedByName: null
+  });
+}
+
+export async function deleteTarefa(tarefaId: string) {
+  await deleteDoc(doc(db, TAREFAS_COLLECTION, tarefaId));
 }

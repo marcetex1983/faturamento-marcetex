@@ -2,9 +2,6 @@
 "use client";
 
 import Image from "next/image";
-import { useRouter } from "next/navigation";
-import { useAuth, useUser } from "@/firebase";
-import { signOut } from "firebase/auth";
 import {
   Sidebar,
   SidebarContent,
@@ -21,8 +18,7 @@ import {
   LayoutDashboard, 
   Users, 
   Receipt,
-  LogOut,
-  User as UserIcon
+  CheckSquare
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -32,10 +28,6 @@ interface AppSidebarProps {
 }
 
 export function AppSidebar({ currentView = "dashboard", onNavigate }: AppSidebarProps) {
-  const auth = useAuth();
-  const { user } = useUser();
-  const router = useRouter();
-
   const navigation = [
     { id: "dashboard", name: "Painel", icon: LayoutDashboard },
     { id: "clients", name: "Clientes", icon: Users },
@@ -45,15 +37,6 @@ export function AppSidebar({ currentView = "dashboard", onNavigate }: AppSidebar
   const handleNavigation = (id: string) => {
     if (onNavigate) {
       onNavigate(id);
-    }
-  };
-
-  const handleLogout = async () => {
-    try {
-      await signOut(auth);
-      router.push("/login");
-    } catch (error) {
-      console.error("Logout error:", error);
     }
   };
 
@@ -107,25 +90,22 @@ export function AppSidebar({ currentView = "dashboard", onNavigate }: AppSidebar
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter 
-        className="border-t border-white/10 p-4 space-y-4" 
+        className="border-t border-white/10 p-4" 
         style={{ backgroundColor: '#181499' }}
       >
-        <div className="flex flex-col gap-2 group-data-[collapsible=icon]:items-center">
-          <div className="flex items-center gap-2 text-white/80 group-data-[collapsible=icon]:hidden">
-            <UserIcon className="h-4 w-4" />
-            <span className="text-xs truncate">{user?.email?.split('@')[0]}</span>
-          </div>
-          <Button 
-            variant="ghost" 
-            size="sm" 
-            onClick={handleLogout}
-            className="w-full justify-start text-white/70 hover:bg-white/10 hover:text-white group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-2"
-          >
-            <LogOut className="h-4 w-4 mr-2 group-data-[collapsible=icon]:mr-0" />
-            <span className="group-data-[collapsible=icon]:hidden">Sair</span>
-          </Button>
-        </div>
-        <div className="text-[10px] text-white/40 truncate group-data-[collapsible=icon]:hidden text-center">
+        <Button 
+          variant="ghost" 
+          size="sm"
+          onClick={() => handleNavigation("tarefas")}
+          className={`
+            w-full justify-start text-white/70 hover:bg-white/10 hover:text-white group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-2
+            ${currentView === "tarefas" ? "!bg-[#5ac0ea] !text-white font-bold shadow-sm hover:!bg-[#5ac0ea]/90" : ""}
+          `}
+        >
+          <CheckSquare className="h-4 w-4 mr-2 group-data-[collapsible=icon]:mr-0" />
+          <span className="group-data-[collapsible=icon]:hidden">Tarefas</span>
+        </Button>
+        <div className="text-[10px] text-white/40 truncate group-data-[collapsible=icon]:hidden text-center mt-4">
           © 2024 Marcetex Faturamento
         </div>
       </SidebarFooter>

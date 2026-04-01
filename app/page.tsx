@@ -3,8 +3,9 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { useUser, useFirestore } from "@/firebase";
+import { useUser, useFirestore, useAuth } from "@/firebase";
 import { doc, getDoc, setDoc } from "firebase/firestore";
+import { signOut } from "firebase/auth";
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/marcetex/AppSidebar";
 import { DashboardSummary } from "@/components/marcetex/DashboardSummary";
@@ -12,7 +13,8 @@ import { OrderList } from "@/components/marcetex/OrderList";
 import { OrderForm } from "@/components/marcetex/OrderForm";
 import { ClientForm } from "@/components/marcetex/ClientForm";
 import { ClientList } from "@/components/marcetex/ClientList";
-import { getOrders, getClients, MarcetexOrder, MarcetexClient } from "@/lib/marcetex-store";
+import { TarefasList, TarefaForm } from "@/components/marcetex/TarefasList";
+import { getOrders, getClients, getTarefas, MarcetexOrder, MarcetexClient, MarcetexTarefa } from "@/lib/marcetex-store";
 import { 
   Card, 
   CardContent,
@@ -28,7 +30,11 @@ import {
   AlertTriangle,
   UserCheck,
   Calendar as CalendarIcon,
-  Clock
+  Clock,
+  CheckSquare,
+  LogOut,
+  ChevronDown,
+  User
 } from "lucide-react";
 import { Toaster } from "@/components/ui/toaster";
 import { useToast } from "@/hooks/use-toast";
@@ -43,12 +49,25 @@ export default function MarcetexDashboard() {
   
   const [orders, setOrders] = useState<MarcetexOrder[]>([]);
   const [clients, setClients] = useState<MarcetexClient[]>([]);
+  const [tarefas, setTarefas] = useState<MarcetexTarefa[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isProvisioning, setIsProvisioning] = useState(true);
   const [activeTab, setActiveTab] = useState("dashboard");
   const [isAddingData, setIsAddingData] = useState(false);
   const [permissionError, setPermissionError] = useState(false);
-  const [currentTime, setCurrentTime] = useState<string>("");
+  const [currentTime, setCurrentTime] = useState("");
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+      if (!target.closest('.user-menu')) {
+        setUserMenuOpen(false);
+      }
+    };
+    document.addEventListener('click', handleClickOutside);
+    return () => document.removeEventListener('click', handleClickOutside);
+  }, []);
 
   useEffect(() => {
     const updateTime = () => {
@@ -66,12 +85,14 @@ export default function MarcetexDashboard() {
     setIsLoading(true);
     setPermissionError(false);
     try {
-      const [ordersData, clientsData] = await Promise.all([
+      const [ordersData, clientsData, tarefasData] = await Promise.all([
         getOrders(),
-        getClients()
+        getClients(),
+        getTarefas()
       ]);
       setOrders(ordersData);
       setClients(clientsData);
+      setTarefas(tarefasData);
     } catch (error: any) {
       console.error("Error fetching data:", error);
       if (error.code === 'permission-denied' || error.message?.includes('permissions')) {
@@ -136,6 +157,18 @@ export default function MarcetexDashboard() {
     setPermissionError(false);
     await ensureUserProfile();
     fetchData();
+  };
+
+  const auth = useAuth();
+  const logoutRouter = useRouter();
+
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      logoutRouter.push("/login");
+    } catch (error) {
+      console.error("Logout error:", error);
+    }
   };
 
   if (isUserLoading || isProvisioning) {
@@ -285,6 +318,44 @@ export default function MarcetexDashboard() {
       );
     }
 
+    if (activeTab === "tarefas") {
+      return (
+        <div className="space-y-6 animate-in fade-in duration-300">
+          {isAddingData ? (
+            <div className="space-y-6">
+              <div className="flex items-center gap-4">
+                <Button variant="ghost" size="icon" onClick={() => setIsAddingData(false)}>
+                  <ArrowLeft className="h-5 w-5" />
+                </Button>
+                <div>
+                  <h2 className="text-3xl font-bold tracking-tight text-secondary">Nova Tarefa</h2>
+                  <p className="text-muted-foreground">Crie uma nova tarefa para sua equipe.</p>
+                </div>
+              </div>
+              <Card className="max-w-2xl mx-auto shadow-md">
+                <CardContent className="pt-6">
+                  <TarefaForm onComplete={() => { fetchData(); setIsAddingData(false); }} />
+                </CardContent>
+              </Card>
+            </div>
+          ) : (
+            <div className="space-y-6">
+              <div className="flex items-center justify-between">
+                <div className="space-y-1">
+                  <h2 className="text-3xl font-bold tracking-tight text-secondary">Tarefas</h2>
+                  <p className="text-muted-foreground">Gerencie as tarefas da equipe.</p>
+                </div>
+                <Button onClick={() => setIsAddingData(true)} className="bg-primary hover:bg-primary/90 text-[#00114b] font-bold">
+                  <PlusCircle className="mr-2 h-4 w-4" /> Nova Tarefa
+                </Button>
+              </div>
+              <TarefasList tarefas={tarefas} onRefresh={fetchData} />
+            </div>
+          )}
+        </div>
+      );
+    }
+
     return null;
   };
 
@@ -297,19 +368,46 @@ export default function MarcetexDashboard() {
           <div className="flex flex-1 items-center justify-between">
             <h1 className="text-xl font-bold text-secondary shrink-0">Marcetex Faturamento</h1>
             
-            <div className="hidden lg:flex items-center gap-3 px-4 py-1.5 bg-muted/30 rounded-full border border-primary/10">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-secondary uppercase tracking-tight">
-                <CalendarIcon className="h-3.5 w-3.5 text-primary" />
-                <span className="capitalize">{currentTime.split(' - ')[0]}</span>
+            <div className="flex items-center gap-4">
+              <div className="hidden lg:flex items-center gap-3 px-4 py-1.5 bg-muted/30 rounded-full border border-primary/10">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-secondary uppercase tracking-tight">
+                  <CalendarIcon className="h-3.5 w-3.5 text-primary" />
+                  <span className="capitalize">{currentTime.split(' - ')[0]}</span>
+                </div>
+                <div className="w-px h-3 bg-primary/20" />
+                <div className="flex items-center gap-1.5 text-xs font-bold text-primary font-mono tabular-nums">
+                  <Clock className="h-3.5 w-3.5" />
+                  <span>{currentTime.split(' - ')[1]}</span>
+                </div>
               </div>
-              <div className="w-px h-3 bg-primary/20" />
-              <div className="flex items-center gap-1.5 text-xs font-bold text-primary font-mono tabular-nums">
-                <Clock className="h-3.5 w-3.5" />
-                <span>{currentTime.split(' - ')[1]}</span>
+
+              <div className="relative user-menu">
+                <button
+                  onClick={() => setUserMenuOpen(!userMenuOpen)}
+                  className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-muted transition-colors"
+                >
+                  <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
+                    <User className="h-4 w-4 text-white" />
+                  </div>
+                  <span className="text-sm font-medium text-secondary hidden md:block">
+                    {user?.email?.split('@')[0]}
+                  </span>
+                  <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform ${userMenuOpen ? 'rotate-180' : ''}`} />
+                </button>
+
+                {userMenuOpen && (
+                  <div className="absolute right-0 mt-2 w-48 bg-background rounded-lg shadow-lg border py-1 z-50">
+                    <button
+                      onClick={handleLogout}
+                      className="w-full flex items-center gap-2 px-4 py-2 text-sm text-destructive hover:bg-destructive/10 transition-colors"
+                    >
+                      <LogOut className="h-4 w-4" />
+                      Sair
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
-
-            <div className="w-8" /> 
           </div>
         </header>
 

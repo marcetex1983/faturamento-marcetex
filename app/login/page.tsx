@@ -74,16 +74,54 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center p-4 sm:p-8 overflow-hidden">
-      {/* Imagem de Fundo sem Overlay */}
-      <div 
-        className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: "url('/marcetex_wpp.jpg')" }}
-      />
+    <div className="relative flex min-h-screen flex-col items-center justify-center p-4 sm:p-8 overflow-hidden bg-gradient-to-br from-[#0a1628] via-[#0f2847] to-[#0a1628]">
+      {/* Background com elementos financeiros */}
+      <div className="absolute inset-0 overflow-hidden">
+        {/* Grid pattern sutil estilo planilha */}
+        <div className="absolute inset-0 opacity-[0.04]" style={{ backgroundImage: 'linear-gradient(#4ade80 1px, transparent 1px), linear-gradient(90deg, #4ade80 1px, transparent 1px)', backgroundSize: '30px 30px' }} />
+        
+        {/* Gráfico de barras animado - esquerda */}
+        <div className="absolute left-0 bottom-0 w-64 h-48 flex items-end gap-1 ml-8 opacity-20">
+          <div className="w-4 bg-green-400 animate-chart-bar" style={{ height: '30%', animationDelay: '0s' }} />
+          <div className="w-4 bg-green-400 animate-chart-bar" style={{ height: '50%', animationDelay: '0.2s' }} />
+          <div className="w-4 bg-green-400 animate-chart-bar" style={{ height: '40%', animationDelay: '0.4s' }} />
+          <div className="w-4 bg-green-400 animate-chart-bar" style={{ height: '70%', animationDelay: '0.6s' }} />
+          <div className="w-4 bg-green-400 animate-chart-bar" style={{ height: '60%', animationDelay: '0.8s' }} />
+          <div className="w-4 bg-green-400 animate-chart-bar" style={{ height: '80%', animationDelay: '1s' }} />
+          <div className="w-4 bg-green-400 animate-chart-bar" style={{ height: '90%', animationDelay: '1.2s' }} />
+        </div>
+        
+        {/* Gráfico de barras animado - direita */}
+        <div className="absolute right-0 bottom-0 w-64 h-48 flex items-end gap-1 mr-8 opacity-20">
+          <div className="w-4 bg-blue-400 animate-chart-bar" style={{ height: '60%', animationDelay: '0.3s' }} />
+          <div className="w-4 bg-blue-400 animate-chart-bar" style={{ height: '40%', animationDelay: '0.5s' }} />
+          <div className="w-4 bg-blue-400 animate-chart-bar" style={{ height: '70%', animationDelay: '0.7s' }} />
+          <div className="w-4 bg-blue-400 animate-chart-bar" style={{ height: '50%', animationDelay: '0.9s' }} />
+          <div className="w-4 bg-blue-400 animate-chart-bar" style={{ height: '85%', animationDelay: '1.1s' }} />
+          <div className="w-4 bg-blue-400 animate-chart-bar" style={{ height: '65%', animationDelay: '1.3s' }} />
+          <div className="w-4 bg-blue-400 animate-chart-bar" style={{ height: '95%', animationDelay: '1.5s' }} />
+        </div>
+        
+        {/* Linha de tendência estilo gráfico */}
+        <svg className="absolute top-1/3 left-1/4 w-[500px] h-[200px] opacity-15 animate-pulse-slow" viewBox="0 0 500 200">
+          <path d="M0,150 C100,140 150,100 250,120 C350,140 400,80 500,40" fill="none" stroke="#22c55e" strokeWidth="3" />
+        </svg>
+        
+        {/* Partículas decorativas */}
+        <div className="absolute top-20 left-20 w-40 h-40 bg-green-500/10 rounded-full blur-3xl animate-float" />
+        <div className="absolute bottom-32 right-32 w-56 h-56 bg-blue-500/10 rounded-full blur-3xl animate-float" style={{ animationDelay: '2s' }} />
+        <div className="absolute top-1/2 left-1/2 w-72 h-72 bg-emerald-500/5 rounded-full blur-3xl animate-float" style={{ animationDelay: '4s' }} />
+        
+        {/* linhas horizontais decorativas */}
+        <div className="absolute inset-0 flex flex-col justify-between py-8 opacity-10">
+          {[...Array(8)].map((_, i) => (
+            <div key={i} className="w-full h-px bg-gradient-to-r from-transparent via-green-400 to-transparent" />
+          ))}
+        </div>
+      </div>
 
-      <div className="relative z-10 w-full max-w-md flex flex-col items-center gap-8">
-        <div className="flex flex-col items-center gap-4 bg-white/20 p-6 rounded-2xl backdrop-blur-md border border-white/30 shadow-2xl">
-          <Image 
+      <div className="relative z-10 w-full max-w-md flex flex-col items-center gap-12">
+        <Image 
             src="/faturamento_marcetex.png" 
             alt="Marcetex" 
             width={118} 
@@ -91,7 +129,6 @@ export default function LoginPage() {
             priority
             className="object-contain"
           />
-        </div>
 
         <Card className="w-full shadow-2xl border-none bg-white/95 backdrop-blur-sm">
           <CardHeader className="space-y-1 text-center">
@@ -164,13 +201,13 @@ export default function LoginPage() {
         
         <div className="flex items-center gap-3">
           <Image 
-            src="/logobiluai.png" 
+            src="/bilugates_ai_white.png" 
             alt="Bilugates" 
             width={96} 
             height={96} 
             className="object-contain drop-shadow-lg"
           />
-          <p className="text-sm font-bold drop-shadow-lg" style={{ color: '#000a3f' }}>
+          <p className="text-sm font-bold drop-shadow-lg"             style={{ color: '#ffffff' }}>
             Desenvolvido por Bilugates
           </p>
         </div>
